@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ISO 作成ツール</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <main class="container">
+      <!-- Header -->
+      <header class="app-header">
+        <svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="12" cy="12" r="3"/>
+          <line x1="12" y1="3" x2="12" y2="9"/>
+        </svg>
+        <div class="app-header-text">
+          <h1>ISO 作成ツール</h1>
+          <p class="description">光学ディスクから ISO イメージを作成します</p>
+        </div>
+        <button id="help-btn" class="icon-btn help-icon-btn" type="button" title="ヘルプ" aria-label="ヘルプを開く">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg>
+        </button>
+      </header>
+
+      <!-- Drive panel -->
+      <section class="panel" id="panel-drive">
+        <div class="field-row">
+          <label class="field-label" for="drive-select">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+            ドライブ
+          </label>
+          <div class="input-group">
+            <select id="drive-select"></select>
+            <button id="refresh-drives" type="button" title="再読込" class="icon-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 018-8 8 8 0 017.3 4.7"/><polyline points="20 4 20 9 15 9"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label class="field-label" for="volume-label-drive">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><circle cx="16" cy="12" r="1"/></svg>
+            ボリュームラベル
+          </label>
+          <input id="volume-label-drive" type="text" placeholder="例: MY_DISC（空白でディスクラベルを使用）" />
+        </div>
+
+        <div class="field-row">
+          <label class="field-label" for="output-path-drive">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            出力先
+          </label>
+          <div class="input-group">
+            <input id="output-path-drive" type="text" placeholder="例: C:\Users\Public\disc.iso" />
+            <button id="browse-output-drive" type="button" title="参照" class="icon-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button id="create-iso" class="primary action-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg>
+          ディスクから ISO 作成
+        </button>
+      </section>
+
+      <!-- Progress -->
+      <section class="panel progress-panel">
+        <div class="progress-header">
+          <span id="progress-phase" class="progress-phase-label">待機中</span>
+          <div class="progress-stats">
+            <span id="progress-percent" class="progress-stat">0%</span>
+            <span id="progress-speed" class="progress-stat"></span>
+            <span id="progress-count" class="progress-stat"></span>
+            <span id="progress-eta" class="progress-stat">ETA: --:--</span>
+          </div>
+        </div>
+        <div class="progress-track" aria-label="進捗バー">
+          <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="progress-footer">
+          <span id="progress-detail" class="progress-detail"></span>
+          <button id="cancel-operation" type="button" class="cancel-btn" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            キャンセル
+          </button>
+        </div>
+      </section>
+
+      <!-- Status & Log -->
+      <pre id="status" class="status">準備完了</pre>
+      <details class="log-details">
+        <summary>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          実行ログ
+        </summary>
+        <pre id="command-log" class="log">(未実行)</pre>
+      </details>
+    </main>
+
+    <!-- Help modal -->
+    <dialog id="help-modal" class="help-modal" aria-labelledby="help-modal-title">
+      <div class="help-modal-inner">
+        <header class="help-modal-header">
+          <h2 id="help-modal-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg>
+            ヘルプ &amp; 使い方
+          </h2>
+          <button id="help-close" class="icon-btn" type="button" aria-label="閉じる">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </header>
+
+        <div class="help-body">
+          <section class="help-section">
+            <h3>GUI の使い方</h3>
+            <ol>
+              <li><strong>ドライブ</strong> — ISO 化したい光学ドライブ（CD/DVD/BD）を選択し、必要なら <em>再読込</em> ボタンで一覧を更新します。</li>
+              <li><strong>ボリュームラベル</strong> — 省略するとディスク内のラベルをそのまま使用します。任意の名前を入力することもできます（例: <code>MY_DISC</code>）。</li>
+              <li><strong>出力先</strong> — 保存する ISO ファイルのパスを入力するか、右の <em>参照</em> ボタンで選択します。</li>
+              <li><strong>ディスクから ISO 作成</strong> ボタンを押すとコピーを開始します。進捗バーで完了状況を確認できます。</li>
+              <li>処理中に <strong>キャンセル</strong> ボタンを押すと安全に中断します。</li>
+            </ol>
+          </section>
+
+          <section class="help-section">
+            <h3>CUI（コマンドライン）の使い方</h3>
+            <p>引数を付けて起動するとコマンドラインモードで動作します。</p>
+            <pre class="help-code">ISO-MAKER.exe &lt;ドライブ文字&gt; &lt;出力先.iso&gt; [ボリュームラベル]</pre>
+            <p>例:</p>
+            <pre class="help-code">ISO-MAKER.exe D: C:\backup\disc.iso
+ISO-MAKER.exe E: C:\backup\movie.iso MY_LABEL
+ISO-MAKER.exe --cli D: C:\backup\disc.iso</pre>
+            <ul>
+              <li><code>ドライブ文字</code> — <code>D:</code> や <code>E:</code> の形式</li>
+              <li><code>出力先.iso</code> — 保存先フルパス（<code>.iso</code> 拡張子がなければ自動付加）</li>
+              <li><code>ボリュームラベル</code> — 省略可。指定しない場合はディスクラベルを使用</li>
+            </ul>
+          </section>
+
+          <section class="help-section">
+            <h3>注意事項</h3>
+            <ul>
+              <li>対応しているのは <strong>光学ドライブ</strong>（CD / DVD / Blu-ray）のみです。</li>
+              <li>ISO 作成前にディスクがドライブに挿入されていることを確認してください。</li>
+              <li>出力先に十分な空き容量があることを確認してください。</li>
+              <li>管理者権限なしでも動作しますが、ドライブによっては権限が必要な場合があります。</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>
